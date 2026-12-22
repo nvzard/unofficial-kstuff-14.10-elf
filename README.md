@@ -27,7 +27,7 @@ shasum -a 256 -c kstuff.elf.sha256
 
 Expected SHA-256:
 ```text
-2cf7cced7c696226e0525d189bf4e409d1e1569570dce776ab710ba8d90c4936
+5393f0052820703f18e73d541f019965341fadcd9c329b713fce34c870cf6796
 ```
 
 ## Build metadata
@@ -36,9 +36,9 @@ Expected SHA-256:
 | :--- | :--- |
 | **Source repository** | [`mja00/kstuff-ng`](https://github.com/mja00/kstuff-ng) |
 | **Branch** | [`feat/14.00-no-tf`](https://github.com/mja00/kstuff-ng/tree/feat/14.00-no-tf) |
-| **Commit** | [`bcf43cc`](https://github.com/mja00/kstuff-ng/commit/bcf43ccd1191b6a1841dfafe354d769df3363785) (`2026-12-21`) |
+| **Commit** | [`8823d23`](https://github.com/mja00/kstuff-ng/commit/8823d2308273b7bfbac85cbf9fc6e7c2935ded5a) (`2026-12-22`) |
 | **Build date** | `2026-12-22` |
-| **Build flags** | `KSTUFF_KELF_NO_TF=1 FPKG_FW_14_PLUS=1 KSTUFF_FPKG_P2=1 KSTUFF_FSELF_P3=1` (`KSTUFF_KLOGK=1` enabled automatically) |
+| **Build flags** | `KSTUFF_KELF_NO_TF=1 FPKG_FW_14_PLUS=1 KSTUFF_FPKG_P2=1 KSTUFF_FSELF_P3=1 KSTUFF_FSELF_P3_NOXO=1` (`KSTUFF_KLOGK=1` enabled automatically; upstream defaults as of `8823d23`) |
 | **Submodules** | `module/BearSSL` @ `7bea48e` · `module/isa-l_crypto` @ `e9560ce` |
 | **Container base** | `ubuntu:24.04` (`linux/amd64`) |
 | **Toolchain** | `gcc` 13.3.0, `clang` 18.1.3, `nasm` 2.16.01, `yasm` 1.3.0 |
@@ -51,9 +51,10 @@ Expected SHA-256:
 - `FPKG_FW_14_PLUS=1` — raises the FPKG policy/profile tables up to **14.10**.
 - `KSTUFF_FPKG_P2=1` — no-TF FPKG `verifyImage` path via `SblPfs:sx` lock-owner poisoning and return hijack.
 - `KSTUFF_FSELF_P3=1` — no-TF FSELF authmgr emulation via `auth sm sx` lock-owner poisoning.
+- `KSTUFF_FSELF_P3_NOXO=1` — keeps fake-signed modules off the execute-only load path (now enabled by default upstream).
 - `KSTUFF_KLOGK=1` — enabled automatically when `P2` or `P3` is on; writes `kstuff-k:` event lines into the kernel msgbuf.
 
-> **Notes from upstream:** Commit [`bcf43cc`](https://github.com/mja00/kstuff-ng/commit/bcf43ccd1191b6a1841dfafe354d769df3363785) includes kernel-side logging and FPKG/FSELF fixes for 14.00 no-TF. The upstream README reports hardware verification of the FPKG-only no-TF build on retail PS5 **14.10**, and commit [`1b4e0d9`](https://github.com/mja00/kstuff-ng/commit/1b4e0d927ffc8984f373213c6106a7337e770603) notes testing FSELF/P3 on retail **14.00**. Treat this combined build as experimental.
+> **Notes from upstream:** Commit [`8823d23`](https://github.com/mja00/kstuff-ng/commit/8823d2308273b7bfbac85cbf9fc6e7c2935ded5a) makes the 14.00 no-TF FPKG/FSELF flag set (including `KSTUFF_FSELF_P3_NOXO=1`) the default on `feat/14.00-no-tf` and links the A53 worker with `lld` at image base `0` (`FPKG_A53_LD ?= $(PS5_PAYLOAD_SDK)/bin/clang -fuse-ld=lld -Wl,--image-base=0`). Commit [`bcf43cc`](https://github.com/mja00/kstuff-ng/commit/bcf43ccd1191b6a1841dfafe354d769df3363785) includes kernel-side logging and FPKG/FSELF fixes for 14.00 no-TF. The upstream README reports hardware verification of the FPKG-only no-TF build on retail PS5 **14.10**, and commit [`1b4e0d9`](https://github.com/mja00/kstuff-ng/commit/1b4e0d927ffc8984f373213c6106a7337e770603) notes testing FSELF/P3 on retail **14.00**. Treat this combined build as experimental.
 
 ## Compile setup
 
@@ -71,7 +72,7 @@ chmod +x build.sh
 ```sh
 git clone --recurse-submodules --branch feat/14.00-no-tf https://github.com/mja00/kstuff-ng.git
 cd kstuff-ng
-git checkout bcf43ccd1191b6a1841dfafe354d769df3363785
+git checkout 8823d2308273b7bfbac85cbf9fc6e7c2935ded5a
 git submodule update --init --recursive
 
 docker build --platform linux/amd64 -t kstuff-ng-builder:latest /path/to/this-repo
@@ -81,7 +82,8 @@ docker run --rm --platform linux/amd64 -v "$PWD:/work" -w /work kstuff-ng-builde
     KSTUFF_KELF_NO_TF=1 \
     FPKG_FW_14_PLUS=1 \
     KSTUFF_FPKG_P2=1 \
-    KSTUFF_FSELF_P3=1
+    KSTUFF_FSELF_P3=1 \
+    KSTUFF_FSELF_P3_NOXO=1
 ```
 
 ## Credits
@@ -109,4 +111,4 @@ All credit for the code belongs to the upstream authors and contributors:
 This build is distributed under the **GNU General Public License v3.0** — see [`LICENSE`](./LICENSE).
 
 The exact corresponding source code for this binary is available at:
-https://github.com/mja00/kstuff-ng/tree/bcf43ccd1191b6a1841dfafe354d769df3363785
+https://github.com/mja00/kstuff-ng/tree/8823d2308273b7bfbac85cbf9fc6e7c2935ded5a
